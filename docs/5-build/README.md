@@ -64,6 +64,7 @@ $client.UploadString('http://127.0.0.1:8000/tickets', $body)
 
 ```powershell
 $body = '{"employeeId":1,"serviceId":2,"subject":"VPN unavailable","description":"VPN connection fails from the office laptop."}'
+$client.Headers['Content-Type'] = 'application/json'
 try {
     $client.UploadString('http://127.0.0.1:8000/tickets', $body)
 } catch [System.Net.WebException] {

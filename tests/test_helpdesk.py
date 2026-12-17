@@ -244,6 +244,10 @@ class ApiTests(DatabaseCase):
     def test_http_success_and_all_submission_extensions(self):
         server, thread = self.start_server()
         try:
+            catalog_status, catalog = self.request(server, '/services')
+            self.assertEqual(catalog_status, 200)
+            self.assertEqual(catalog[0], {'id': 1, 'name': 'Company VPN',
+                'acceptingTickets': True, 'category': 'Infrastructure'})
             body = dict(employeeId=1, serviceId=1, subject='VPN unavailable', description='Cannot connect.')
             status, result = self.request(server, '/tickets', body)
             self.assertEqual((status, result['status']), (201, 'Submitted'))

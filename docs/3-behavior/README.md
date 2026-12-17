@@ -14,9 +14,9 @@ sequenceDiagram
     Web->>API: POST /tickets
     alt 2a — invalid subject or description
         API-->>Web: 400 with validation error
-        Web-->>Employee: Explain correction; return to step 1
+        Web-->>Employee: Explain correction, return to step 1
     else valid text
-        API->>DB: BEGIN IMMEDIATE; read Employee and ITService
+        API->>DB: BEGIN IMMEDIATE, read Employee and ITService
         DB-->>API: Rows or missing record
         alt 2c — Employee or ITService missing
             API->>DB: ROLLBACK
@@ -29,10 +29,10 @@ sequenceDiagram
             API-->>Web: 409 with reason
             Web-->>Employee: Explain refusal
         else allowed
-            API->>DB: INSERT Ticket Submitted; INSERT outbox; COMMIT
+            API->>DB: INSERT Ticket Submitted, INSERT outbox, COMMIT
             alt 4b — storage failure
-                DB-->>API: Failure; transaction rolled back
-                API-->>Web: 503; no Ticket created
+                DB-->>API: Failure, transaction rolled back
+                API-->>Web: 503, no Ticket created
                 Web-->>Employee: Explain retry
             else saved
                 DB-->>API: Committed Ticket and notification
@@ -45,7 +45,7 @@ sequenceDiagram
     opt pending notification exists
         API->>Mail: Deliver notification
         alt 4a — Email Service unavailable
-            Mail-->>API: Delivery failed; keep pending outbox
+            Mail-->>API: Delivery failed, keep pending outbox
         else delivered
             Mail-->>API: Accepted
             API->>DB: Mark outbox sent_at

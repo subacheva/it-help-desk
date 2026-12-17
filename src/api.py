@@ -51,7 +51,9 @@ def make_server(database_path, host='127.0.0.1', port=8000):
                         rows = connection.execute(
                             'SELECT s.id, s.name, s.accepting_tickets, c.name AS category'
                             ' FROM it_services s JOIN categories c ON c.id = s.category_id ORDER BY s.id')
-                        self.send_json(200, [dict(r) for r in rows])
+                        self.send_json(200, [dict(id=r['id'], name=r['name'],
+                            acceptingTickets=bool(r['accepting_tickets']), category=r['category'])
+                            for r in rows])
                         return
                     if self.command == 'GET' and len(parts) == 2 and parts[0] == 'tickets':
                         self.send_json(200, tickets.get_ticket(connection, self.route_id(parts[1])))

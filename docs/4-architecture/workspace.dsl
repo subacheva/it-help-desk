@@ -47,6 +47,11 @@ workspace "IT Help Desk" "Internal IT support tickets for one small company" {
             element "Browser" {
                 shape WebBrowser
             }
+            element "Boundary" {
+                color #333333
+                background #ffffff
+                stroke #1168bd
+            }
         }
     }
 }

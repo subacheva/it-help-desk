@@ -1,0 +1,51 @@
+py : test_TC8_server_restart_preserves_ticket (test_helpdesk.ApiTests.test_TC8_server_restart_preserves_ticket) ... ok
+At line:2 char:122
++ ... shell.ps1'; py -3 -m unittest discover -s tests -v 2> 'D:\lab_ai\soft ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_TC8_server..._ticket) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_http_lifecycle_guards (test_helpdesk.ApiTests.test_http_lifecycle_guards) ... ok
+test_http_malformed_requests_and_routes (test_helpdesk.ApiTests.test_http_malformed_requests_and_routes) ... ok
+test_http_storage_failure_returns_503_and_rolls_back (test_helpdesk.ApiTests.test_http_storage_failure_returns_503_and_
+rolls_back) ... ok
+test_http_success_and_all_submission_extensions (test_helpdesk.ApiTests.test_http_success_and_all_submission_extensions
+) ... ok
+test_TC4_full_lifecycle_and_effects (test_helpdesk.LifecycleTests.test_TC4_full_lifecycle_and_effects) ... ok
+test_TC5_cancel_then_stale_resolution_is_rejected (test_helpdesk.LifecycleTests.test_TC5_cancel_then_stale_resolution_i
+s_rejected) ... ok
+test_TC6_empty_resolution_is_rejected_without_change (test_helpdesk.LifecycleTests.test_TC6_empty_resolution_is_rejecte
+d_without_change) ... ok
+test_TC7_only_requester_can_confirm (test_helpdesk.LifecycleTests.test_TC7_only_requester_can_confirm) ... ok
+test_cancel_submitted (test_helpdesk.LifecycleTests.test_cancel_submitted) ... ok
+test_only_assigned_engineer_can_resolve (test_helpdesk.LifecycleTests.test_only_assigned_engineer_can_resolve) ... ok
+test_only_requester_can_cancel (test_helpdesk.LifecycleTests.test_only_requester_can_cancel) ... ok
+test_two_connections_cannot_assign_same_ticket_twice (test_helpdesk.LifecycleTests.test_two_connections_cannot_assign_s
+ame_ticket_twice) ... ok
+test_unknown_engineer_assignment_keeps_submitted (test_helpdesk.LifecycleTests.test_unknown_engineer_assignment_keeps_s
+ubmitted) ... ok
+test_all_fifteen_forbidden_state_event_pairs (test_helpdesk.StateMachineTests.test_all_fifteen_forbidden_state_event_pa
+irs) ... ok
+test_every_allowed_transition (test_helpdesk.StateMachineTests.test_every_allowed_transition) ... ok
+test_guards_reject_missing_engineer_wrong_actor_or_empty_resolution (test_helpdesk.StateMachineTests.test_guards_reject
+_missing_engineer_wrong_actor_or_empty_resolution) ... ok
+test_TC1_success_stores_ticket_and_pending_notification (test_helpdesk.SubmissionTests.test_TC1_success_stores_ticket_a
+nd_pending_notification) ... ok
+test_TC2_invalid_text_does_not_write (test_helpdesk.SubmissionTests.test_TC2_invalid_text_does_not_write) ... ok
+test_TC3_unavailable_service_does_not_write (test_helpdesk.SubmissionTests.test_TC3_unavailable_service_does_not_write)
+ ... ok
+test_TC9_outbox_failure_rolls_back_ticket (test_helpdesk.SubmissionTests.test_TC9_outbox_failure_rolls_back_ticket) ...
+ ok
+test_invalid_identifiers_are_refused (test_helpdesk.SubmissionTests.test_invalid_identifiers_are_refused) ... ok
+test_missing_employee_or_service_does_not_write (test_helpdesk.SubmissionTests.test_missing_employee_or_service_does_no
+t_write) ... ok
+test_persistence_and_repeatable_initialization (test_helpdesk.SubmissionTests.test_persistence_and_repeatable_initializ
+ation) ... ok
+test_schema_constraints_and_foreign_keys (test_helpdesk.SubmissionTests.test_schema_constraints_and_foreign_keys) ... o
+k
+test_text_boundaries_and_trimming (test_helpdesk.SubmissionTests.test_text_boundaries_and_trimming) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 5.562s
+
+OK
