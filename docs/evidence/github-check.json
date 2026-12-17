@@ -1,0 +1,126 @@
+{
+  "checkedAtUtc": "2026-12-17T23:20:26.236Z",
+  "anonymous": true,
+  "results": [
+    {
+      "url": "https://github.com/subacheva/it-help-desk",
+      "status": 200,
+      "title": "GitHub - subacheva/it-help-desk: Моделювання та аналіз ПЗ: IT Help Desk, лабораторні 1–5, ІПЗ-33 · GitHub",
+      "articlePresent": true,
+      "images": [],
+      "iframes": [],
+      "frames": [],
+      "errorText": false
+    },
+    {
+      "url": "https://github.com/subacheva/it-help-desk/tree/main/docs/1-requirements",
+      "status": 200,
+      "title": "it-help-desk/docs/1-requirements at main · subacheva/it-help-desk · GitHub",
+      "articlePresent": true,
+      "images": [
+        {
+          "alt": "Use Case Diagram",
+          "src": "https://github.com/subacheva/it-help-desk/raw/main/docs/1-requirements/use-case-diagram.svg",
+          "complete": true,
+          "naturalWidth": 489
+        }
+      ],
+      "iframes": [],
+      "frames": [],
+      "errorText": false
+    },
+    {
+      "url": "https://github.com/subacheva/it-help-desk/tree/main/docs/2-structure",
+      "status": 200,
+      "title": "it-help-desk/docs/2-structure at main · subacheva/it-help-desk · GitHub",
+      "articlePresent": true,
+      "images": [],
+      "iframes": [
+        {
+          "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=dark#4923b786-1fc7-4d4b-bead-4682248a7f7e",
+          "title": "File display"
+        },
+        {
+          "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=dark#ee20503c-9d74-4ff7-9d8f-30771b54de32",
+          "title": "File display"
+        }
+      ],
+      "frames": [
+        {
+          "url": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=dark#4923b786-1fc7-4d4b-bead-4682248a7f7e",
+          "svgCount": 8,
+          "text": "submits\n\n1\n\n0..*\n\nhandles\n\n0..1\n\n0..*\n\nreceives\n\n1\n\n0..*\n\ngroups\n\n1\n\n0..*\n\nEmployee\n\nname\n\nemail\n\nSupportEngineer\n\nname\n\nemail\n\nCategory\n\nname\n\nITService\n\nname\n\nacceptingTickets\n\nTicket\n\nsubject\n\ndescription\n\nsubmittedAt\n\nstatus : TicketStatus\n\nresolution\n\n«enumeration»\n\nTicketStatus\n\nSubmitted\n\nInProgress\n\nResolved\n\nClosed\n\nCancelled"
+        },
+        {
+          "url": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=dark#ee20503c-9d74-4ff7-9d8f-30771b54de32",
+          "svgCount": 8,
+          "text": "submits\n\nhandles\n\nreceives\n\ngroups\n\nemployees\n\ninteger\n\nid\n\nPK\n\ntext\n\nname\n\ntext\n\nemail\n\nUK\n\ntickets\n\ninteger\n\nid\n\nPK\n\ninteger\n\nemployee_id\n\nFK\n\ninteger\n\nservice_id\n\nFK\n\ninteger\n\nengineer_id\n\nFK\n\ntext\n\nsubject\n\ntext\n\ndescription\n\ntext\n\nsubmitted_at\n\ntext\n\nstatus\n\ntext\n\nresolution\n\nsupport_engineers\n\ninteger\n\nid\n\nPK\n\ntext\n\nname\n\ntext\n\nemail\n\nUK\n\nit_services\n\ninteger\n\nid\n\nPK\n\ninteger\n\ncategory_id\n\nFK\n\ntext\n\nname\n\nUK\n\ninteger\n\naccepting_tickets\n\ncategories\n\ninteger\n\nid\n\nPK\n\ntext\n\nname\n\nUK\n\noutbox\n\ninteger\n\nid\n\nPK\n\ntext\n\nrecipient\n\ntext\n\nsubject\n\ntext\n\ncreated_at\n\ntext\n\nsent_at"
+        }
+      ],
+      "errorText": false
+    },
+    {
+      "url": "https://github.com/subacheva/it-help-desk/tree/main/docs/3-behavior",
+      "status": 200,
+      "title": "it-help-desk/docs/3-behavior at main · subacheva/it-help-desk · GitHub",
+      "articlePresent": true,
+      "images": [],
+      "iframes": [
+        {
+          "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=dark#71785a95-6240-402a-b43d-0e1651162e92",
+          "title": "File display"
+        },
+        {
+          "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=dark#73d9868b-915c-4000-a6fd-cff45234730b",
+          "title": "File display"
+        }
+      ],
+      "frames": [
+        {
+          "url": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=dark#71785a95-6240-402a-b43d-0e1651162e92",
+          "svgCount": 8,
+          "text": "Email Service\nDatabase\nAPI\nWeb App\nEmail Service\nDatabase\nAPI\nWeb App\nКаталог ITService з Category уже доступний (передумова)\nalt\n[4b — storage failure]\n[saved]\nalt\n[2c — Employee or ITService missing]\n[2b — acceptingTickets is false]\n[allowed]\nalt\n[2a — invalid subject or description]\n[valid text]\nПісля успішного commit, поза запитом: цільова інтеграція\nalt\n[4a — Email Service unavailable]\n[delivered]\nopt\n[pending notification exists]\nEmployee\nSubmit Ticket(service, subject, description)\nPOST /tickets\n400 with validation error\nExplain correction, return to step 1\nBEGIN IMMEDIATE, read Employee and ITService\nRows or missing record\nROLLBACK\nRolled back\n404 with reason\nExplain failure\nROLLBACK\nRolled back\n409 with reason\nExplain refusal\nINSERT Ticket Submitted, INSERT outbox, COMMIT\nFailure, transaction rolled back\n503, no Ticket created\nExplain retry\nCommitted Ticket and notification\n201 with Ticket\nShow number and Submitted\nDeliver notification\nDelivery failed, keep pending outbox\nAccepted\nMark outbox sent_at\nSaved\nEmployee"
+        },
+        {
+          "url": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=dark#73d9868b-915c-4000-a6fd-cff45234730b",
+          "svgCount": 8,
+          "text": "submit / queue notification\n\nassign [engineer exists] / set engineer\n\nresolve [assigned engineer and nonempty resolution] / store resolution\n\nconfirm [requester]\n\ncancel [requester]\n\ncancel [requester]\n\nlifecycle complete\n\nlifecycle complete\n\nSubmitted\n\nInProgress\n\nResolved\n\nClosed\n\nCancelled"
+        }
+      ],
+      "errorText": false
+    },
+    {
+      "url": "https://github.com/subacheva/it-help-desk/tree/main/docs/4-architecture",
+      "status": 200,
+      "title": "it-help-desk/docs/4-architecture at main · subacheva/it-help-desk · GitHub",
+      "articlePresent": true,
+      "images": [
+        {
+          "alt": "System Context",
+          "src": "https://github.com/subacheva/it-help-desk/raw/main/docs/4-architecture/context.svg",
+          "complete": true,
+          "naturalWidth": 1243
+        },
+        {
+          "alt": "Containers",
+          "src": "https://github.com/subacheva/it-help-desk/raw/main/docs/4-architecture/containers.svg",
+          "complete": true,
+          "naturalWidth": 1664
+        }
+      ],
+      "iframes": [],
+      "frames": [],
+      "errorText": false
+    },
+    {
+      "url": "https://github.com/subacheva/it-help-desk/tree/main/docs/5-build",
+      "status": 200,
+      "title": "it-help-desk/docs/5-build at main · subacheva/it-help-desk · GitHub",
+      "articlePresent": true,
+      "images": [],
+      "iframes": [],
+      "frames": [],
+      "errorText": false
+    }
+  ]
+}
