@@ -1,22 +1,21 @@
 @startuml use-case-diagram
 left to right direction
 skinparam packageStyle rectangle
-
-actor "Role One" as R1
-actor "Role Two" as R2
-
-rectangle "Name of Your System" {
-  usecase "Do Something" as UC1
-  usecase "Do Something Else" as UC2
-  usecase "Do a Third Thing" as UC3
-  usecase "Do a Fourth Thing" as UC4
+actor "Employee" as Employee
+actor "Support Engineer" as Engineer
+rectangle "IT Help Desk" {
+  usecase "Submit Ticket" as UC1
+  usecase "Track Ticket" as UC2
+  usecase "Resolve Ticket" as UC3
+  usecase "Confirm Resolution" as UC4
+  usecase "Cancel Ticket" as UC5
 }
-
-actor "External\nSystem" as Ext <<system>>
-
-R1 -- UC1
-R1 -- UC2
-R2 -- UC3
-R2 -- UC4
-UC2 -- Ext
+actor "Email Service" as Mail <<system>>
+Employee -- UC1
+Employee -- UC2
+Employee -- UC4
+Employee -- UC5
+Engineer -- UC2
+Engineer -- UC3
+UC1 -- Mail
 @enduml

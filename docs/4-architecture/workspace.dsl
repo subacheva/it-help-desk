@@ -1,30 +1,25 @@
-workspace "Name of Your System" "One sentence: what the system is for." {
-
+workspace "IT Help Desk" "Internal IT support tickets for one small company" {
     model {
-        roleOne = person "Role One" "What this person wants from the system"
-        roleTwo = person "Role Two" "What this person wants from the system"
-
-        yourSystem = softwareSystem "Name of Your System" "What the system does, in one sentence" {
-            webApp = container "Web App" "What the users see and do here" "HTML, JavaScript" "Browser"
-            api = container "API" "The business rules of the system" "Python"
-            database = container "Database" "What the system remembers" "SQLite" "Database"
+        employee = person "Employee" "Submits and tracks tickets, confirms resolutions"
+        engineer = person "Support Engineer" "Takes tickets into work and resolves them"
+        helpDesk = softwareSystem "IT Help Desk" "Records IT problems and coordinates their resolution" {
+            web = container "Web App" "Presents the service catalog, ticket forms and status" "HTML, JavaScript" "Browser"
+            api = container "API" "Enforces ticket rules and manages notification outbox" "Python 3.10+; http.server"
+            database = container "Database" "Stores people, services, tickets and pending notifications" "SQLite" "Database"
         }
-
-        externalSystem = softwareSystem "External System" "What it does for your system" "External"
-
-        roleOne -> webApp "Does something with"
-        roleTwo -> webApp "Does something else with"
-        webApp -> api "Calls" "JSON/HTTP"
-        api -> database "Reads and writes" "SQL"
-        api -> externalSystem "Sends something through" "HTTPS"
+        mail = softwareSystem "Email Service" "Delivers new ticket notifications to support" "External"
+        employee -> web "Submits, tracks, cancels tickets and confirms resolutions with" "HTTPS"
+        engineer -> web "Tracks and resolves tickets with" "HTTPS"
+        web -> api "Submits ticket requests and reads results" "JSON/HTTP"
+        api -> database "Reads reference data; stores tickets and notifications atomically" "SQL via sqlite3"
+        api -> mail "Delivers queued notifications through" "SMTP"
     }
-
     views {
-        systemContext yourSystem "context" {
+        systemContext helpDesk "context" {
             include *
             autolayout tb
         }
-        container yourSystem "containers" {
+        container helpDesk "containers" {
             include *
             autolayout tb
         }
@@ -39,7 +34,7 @@ workspace "Name of Your System" "One sentence: what the system is for." {
                 color #ffffff
             }
             element "External" {
-                background #8a8a8a
+                background #777777
                 color #ffffff
             }
             element "Container" {

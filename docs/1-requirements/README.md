@@ -1,40 +1,46 @@
-# Lab 1 — Requirements
+# Лабораторна 1 — Requirements
 
-## Use case diagram
+## Use Case Diagram
 
-![Use case diagram](use-case-diagram.svg)
+![Use Case Diagram](use-case-diagram.svg)
 
-Source: [use-case-diagram.puml](use-case-diagram.puml)
+Вихідний код: [use-case-diagram.puml](use-case-diagram.puml). SVG генерується PlantUML; межа — IT Help Desk, люди зліва, Email Service справа. Include/extend не потрібні: п’ять самостійних користувацьких цілей. Операція assign — початковий крок роботи інженера над Resolve Ticket, а не окрема дрібна ціль на діаграмі.
 
-| Actor | Kind | What they want from the system |
+| Actor | Тип | Участь |
 |---|---|---|
-| **Role One** | primary, a person | _TODO_ |
-| **Role Two** | primary, a person | _TODO_ |
-| **External System** | supporting, an external system | _TODO: what the system uses it for_ |
+| Employee | Primary, людина | Подає та відстежує власні звернення, скасовує їх, підтверджує вирішення |
+| Support Engineer | Primary, людина | Відстежує звернення, бере в роботу та вирішує їх |
+| Email Service | Supporting, зовнішня система | Доставляє повідомлення про нове звернення команді підтримки |
 
-## Use case specification: UC2 Do Something Else
+## UC1 Submit Ticket
 
-<!-- Replace the title with the number and the name of YOUR main use case — the same name as in the diagram. -->
-
-| Field | Content |
+| Поле | Значення |
 |---|---|
-| **Primary actor** | _TODO: the actor who starts the use case_ |
-| **Level** | user goal |
-| **Precondition** | _TODO: what is already true before the use case starts (for example: the customer is signed in)_ |
-| **Success guarantee** | _TODO: what is true in the system after success — something you could check in the database_ |
+| Primary actor | Employee |
+| Level | user goal |
+| Precondition | Employee ідентифікований; перелік ITService з Category доступний для вибору. |
+| Success guarantee | У базі збережено Ticket автора для вибраного ITService у Submitted та одне повідомлення outbox для підтримки. Автор отримав номер і стан. |
 
-**Main success scenario**
+1. Employee обирає ITService, зазначає тему й опис проблеми та подає звернення.
+2. Система перевіряє, що тема має 1–120 символів, опис — 1–2000 після обрізання пробілів, а ITService існує та приймає звернення.
+3. Система зберігає Ticket у Submitted із датою подання та автором.
+4. Система зберігає повідомлення для підтримки в outbox у тій самій транзакції та підтверджує транзакцію.
+5. Система повертає Employee номер Ticket, його дані та стан.
 
-1. _TODO: Role One does …_
-2. _TODO: System does …_
-3. _TODO_
-4. _TODO_
-5. _TODO_
+### Extensions
 
-**Extensions**
+- **2a.** Тема або опис не відповідають BR-5: система повертає 400 із конкретною причиною; Ticket і outbox не створюються. Продовження з кроку 1 після виправлення.
+- **2b.** ITService не приймає звернення (BR-1): система повертає 409 з причиною; нічого не створюється. Use case завершується.
+- **2c.** Employee або ITService із переданим ідентифікатором не існує: система повертає 404; нічого не створюється. Use case завершується. Це захист від застарілого або некоректного запиту.
+- **4a.** Email Service недоступний: повідомлення залишається у стійкому outbox, звернення зберігається. Продовження з кроку 5. Надсилання відбувається поза запитом; у навчальній реалізації зберігання повідомлення симулює інтеграцію, реального відправника немає.
+- **4b.** Не вдається зберегти outbox: система відкочує всю транзакцію, повертає 503, звернення не створюється. Use case завершується; дозволена нова спроба.
 
-- **2a.** _TODO: the condition_:
-  _TODO: what the system does. The use case continues at step … / The use case ends._
-- **4a.** _TODO_
+### Терміни й межі
 
-**Words used above.** _TODO (optional): every word that a reader could understand in two ways, with one meaning._
+Ticket — окреме звернення, ITService — сервіс компанії, Category — класифікація сервісів. Support Engineer — назва ролі; SupportEngineer — назва її предметного класу. Стани визначено в лабораторній 2. Подання не означає вирішення або доставку листа. Відстеження, вирішення, підтвердження та скасування — інші користувацькі цілі.
+
+Ідентифікація є передумовою, а не use case Log In. У реалізації передається employeeId; відсутність перевірки справжньої особи зафіксована як absence у лабораторній 5.
+
+### Перевірка чернетки
+
+У прийнятій AI-чернетці «заповнення» не задавало тестованих меж; додано точні обмеження BR-5. Встановлено, що запис outbox може зламатися незалежно від Email Service: додано 4b і BR-7. Це технічне опрацювання AI, а не самостійна чернетка студентки чи її окремі рішення щодо кожного виправлення. Див. [AI log](../ai-log.md).

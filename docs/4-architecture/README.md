@@ -1,34 +1,40 @@
-# Lab 4 — Architecture
+# Лабораторна 4 — Architecture
 
-The model is one text file: [workspace.dsl](workspace.dsl) (Structurizr DSL). Both pictures below are **views of that
-one model**, exported from it.
+Модель: [workspace.dsl](workspace.dsl). Обидва SVG генеруються з одного DSL через Structurizr CLI → PlantUML → SVG; інструкція у [tools/README.md](../../tools/README.md). Це два представлення однієї моделі, а не дві незалежні картинки.
 
-## System context view
+## System Context
 
-![System context view](context.svg)
+![System Context](context.svg)
 
-## Container view
+Employee та Support Engineer відповідають людям лабораторної 1, Email Service — її supporting actor. IT Help Desk у цьому представленні один блок. Описані всі елементи, підписані всі зв’язки.
 
-![Container view](containers.svg)
+## Containers
 
-| Container | Technology | What it is responsible for |
+![Containers](containers.svg)
+
+| Container | Технологія | Відповідальність |
 |---|---|---|
-| **Web App** | _TODO_ | _TODO_ |
-| **API** | _TODO_ | _TODO_ |
-| **Database** | _TODO_ | _TODO_ |
+| Web App | HTML, JavaScript | Показ каталогу, форми та станів; передавання запитів до API |
+| API | Python 3.10+, http.server | Правила, життєвий цикл, HTTP-відповіді, транзакції та outbox |
+| Database | SQLite | Стійкі дані предметної області та повідомлення |
 
-## ADR-001 — TODO: the decision, as one short sentence
+Web App працює у браузері, API — окремий процес, Database — окреме сховище-файл, що за визначенням C4 також є контейнером. Це не шари коду та не Docker. У Sequence Diagram усі внутрішні учасники мають відповідні контейнери; POST і відповіді проходять Web App ↔ API, SQL — API ↔ Database, доставка — API ↔ Email Service. Відповіді йдуть у зворотному напрямку зв’язку залежності, окремої архітектурної стрілки для них не потрібно.
 
-**Status:** accepted
+## ADR-001 — Зберігати повідомлення атомарно зі зверненням
 
-**Context.** _TODO: the situation that makes a decision necessary, and what makes it hard. Refer to your models:
-a use case step, an extension, a business rule._
+**Status:** accepted for implementation by AI under the delegated task; окремого рішення студентки щодо ADR не отримано.
 
-**Decision.** _TODO: what you decided, in the active voice: "The API …"._
+**Context.** Submit Ticket повинен зберегти звернення та повідомлення підтримці (кроки 3–4, BR-7). Email Service може бути недоступний (4a). Запис Ticket без повідомлення призводить до непомітного звернення, а відмова через зовнішню пошту заважає працівнику повідомити про проблему.
+
+**Decision.** API виконує INSERT Ticket і INSERT outbox однією SQLite-транзакцією. Відповідь 201 залежить від commit локальних даних, а не від SMTP. Цільова система надсилатиме pending outbox пізніше й позначатиме sent_at; навчальний зріз обмежується стійким outbox як дозволеною симуляцією Email Service.
 
 **Consequences.**
 
-- ✓ _TODO: what becomes easier or safer_
-- ✗ _TODO: what becomes harder — every real decision has a price_
+- Позитивне: відмова пошти не втрачає звернення; збій запису повідомлення відкочує й Ticket.
+- Позитивне: API відповідає без очікування зовнішньої доставки.
+- Недолік: повідомлення може надійти із затримкою; потрібні dispatcher і моніторинг pending outbox для реального використання.
+- Недолік: повторна доставка можлива, якщо процес зупиниться між SMTP та записом sent_at; потрібна політика повторів. У цьому зрізі жодні листи реально не надсилаються.
 
-**Alternatives that were rejected.** _TODO (optional): what else you considered, and why not._
+**Alternative.** Синхронний SMTP до commit простіший, але зв’язує доступність Submit Ticket з поштою та не забезпечує атомарності двох різних систем. Окремий брокер додає експлуатаційні витрати без потреби для цього масштабу. Обрано локальний outbox; рішення видно в ERD, Sequence Diagram і коді submit_ticket.
+
+[AI log](../ai-log.md)

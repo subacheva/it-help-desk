@@ -1,36 +1,57 @@
-# Name of Your System
+# IT Help Desk
 
-_TODO: 3–5 sentences. What is the system? Who uses it? Which problem does it solve — how is this done today, and
-what goes wrong?_
+IT Help Desk — невелика система внутрішньої IT-підтримки компанії. Працівники подають звернення щодо IT-сервісів і відстежують їхній стан. Інженери підтримки беруть звернення в роботу та фіксують вирішення, яке підтверджує автор звернення. Система замінює розрізнені чати й листування, у яких звернення губляться, а відповідальність і результат залишаються незрозумілими.
 
-| | |
+| Характеристика | Значення |
 |---|---|
-| **Author** | _TODO: Surname Name, group_ |
-| **Roles** | _TODO: at least two human roles_ |
-| **Main use case** | _TODO: the use case that you specify in Lab 1 and build in Lab 5_ |
-| **Entity with a life cycle** | _TODO: its name and its states, e.g. Booking: Requested → Confirmed, Cancelled or Completed_ |
-| **External system** | _TODO: its name (in the code of Lab 5 it may be simulated)_ |
+| Студентка | Субачева Уляна Андріївна |
+| Група | ІПЗ-33 |
+| Спеціальність | Інженерія програмного забезпечення |
+| GitHub | [subacheva](https://github.com/subacheva) |
+| Людські ролі | Employee, Support Engineer |
+| Головний use case | UC1 Submit Ticket |
+| Життєвий цикл | Ticket: Submitted → InProgress → Resolved → Closed; Submitted або InProgress → Cancelled |
+| Зовнішня система | Email Service; у лабораторній 5 симуляція через SQLite outbox |
+| Реалізація | Python 3.10+, SQLite, стандартна бібліотека |
 
-## Labs
-
-| Lab | What is in it | Page |
-|---|---|---|
-| 1 — Requirements | use case diagram; the specification of one use case | [docs/1-requirements](docs/1-requirements/README.md) |
-| 2 — Structure and data | class diagram; ERD; how one maps to the other | [docs/2-structure](docs/2-structure/README.md) |
-| 3 — Behavior | one sequence diagram; one state machine with its state-event table | [docs/3-behavior](docs/3-behavior/README.md) |
-| 4 — Architecture | C4 model: system context and container views; one decision record | [docs/4-architecture](docs/4-architecture/README.md) |
-| 5 — Build and check | the code of the main use case, and the code compared with the models | [docs/5-build](docs/5-build/README.md) |
-
-How AI was used: [docs/ai-log.md](docs/ai-log.md).
-
-## Business rules
-
-The rules of your subject area that the system must keep, whoever uses it. Write two in Lab 1; add a row whenever
-you find another one (a guard or a time event of your state machine in Lab 3 is a business rule too).
-
-| # | Rule |
+| Лабораторна | Результат |
 |---|---|
-| BR-1 | _TODO: e.g. A student has at most one active application — one that is Submitted or Accepted._ |
-| BR-2 | _TODO_ |
+| [1 — Requirements](docs/1-requirements/README.md) | Актори, цілі та специфікація Submit Ticket |
+| [2 — Structure and Data](docs/2-structure/README.md) | Предметні класи, ERD, перетворення |
+| [3 — Behavior](docs/3-behavior/README.md) | Послідовність, життєвий цикл, таблиця подій |
+| [4 — Architecture](docs/4-architecture/README.md) | C4 Context, Containers, ADR-001 |
+| [5 — Build and Check](docs/5-build/README.md) | API, SQLite, тести, порівняння з моделями |
 
-<!-- Everything marked TODO is yours to replace. When a lab is finished, no TODO is left on its page. -->
+[AI log](docs/ai-log.md) · [Походження чернетки](docs/initial-draft.md) · [Аудит](docs/verification.md) · [Пояснення для захисту](docs/defense.md) · [Посилання для здачі](docs/submission.md)
+
+## Бізнес-правила
+
+| ID | Правило |
+|---|---|
+| BR-1 | Submit Ticket дозволений лише для ITService, у якого acceptingTickets = true. |
+| BR-2 | resolve переводить лише InProgress у Resolved; непорожній resolution обов’язковий. |
+| BR-3 | confirm переводить лише Resolved у Closed; виконавець — Employee, який подав Ticket. |
+| BR-4 | assign переводить Submitted у InProgress та призначає наявного SupportEngineer; resolve може виконати лише призначений інженер. |
+| BR-5 | Тема після обрізання пробілів має 1–120 символів, опис — 1–2000; порушення відхиляється без запису Ticket або outbox. |
+| BR-6 | cancel дозволений автору Ticket лише у Submitted або InProgress; Closed і Cancelled термінальні. |
+| BR-7 | Ticket та повідомлення outbox створюються однією транзакцією: обидва або жодного. Збій Email Service не скасовує збереженого звернення. |
+
+## Запуск у Windows PowerShell
+
+З кореня репозиторію, Python 3.10+; сторонні Python-пакети не потрібні:
+
+```powershell
+py -3 src/api.py
+```
+
+В іншому терміналі:
+
+```powershell
+py -3 -m unittest discover -s tests -v
+```
+
+Якщо Python зареєстровано як `python`, замініть `py -3` на `python`. Повні приклади — у лабораторній 5. Це навчальна реалізація: ідентифікатори користувачів передаються клієнтом, автентифікація не реалізована.
+
+## Академічний статус
+
+Моделі й код підготовлені з прямою допомогою AI за проханням студентки; початкову AI-чернетку вона прийняла у розмові. Вимога методички про самостійну початкову версію лабораторних 1–4 не виконана. Початкову таблицю порівняння також готує AI; вона потребує власного опрацювання студенткою. Це відображено в AI log, тому максимальна оцінка не заявляється. Унікальність теми в таблиці викладача ще не підтверджена через відсутність доступу.

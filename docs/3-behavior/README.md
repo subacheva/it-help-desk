@@ -1,77 +1,121 @@
-# Lab 3 — Behavior
+# Лабораторна 3 — Behavior
 
-## Sequence diagram: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the one you specified in Lab 1. -->
+## Sequence Diagram — UC1 Submit Ticket
 
 ```mermaid
 sequenceDiagram
-    actor User as Role One
+    actor Employee
     participant Web as Web App
     participant API
     participant DB as Database
-
-    User->>Web: do something
-    Web->>API: POST /things
-    API->>DB: read what the rule needs
-    DB-->>API: rows
-    alt the rule says no
-        API-->>Web: 409 Conflict, with the reason
-        Web-->>User: shows the reason
-    else it is allowed
-        API->>DB: insert the thing
-        DB-->>API: saved
-        API-->>Web: 201 Created, with the thing
-        Web-->>User: shows the result
+    participant Mail as Email Service
+    Note over Employee,Web: Каталог ITService з Category уже доступний (передумова)
+    Employee->>Web: Submit Ticket(service, subject, description)
+    Web->>API: POST /tickets
+    alt 2a — invalid subject or description
+        API-->>Web: 400 with validation error
+        Web-->>Employee: Explain correction; return to step 1
+    else valid text
+        API->>DB: BEGIN IMMEDIATE; read Employee and ITService
+        DB-->>API: Rows or missing record
+        alt 2c — Employee or ITService missing
+            API->>DB: ROLLBACK
+            DB-->>API: Rolled back
+            API-->>Web: 404 with reason
+            Web-->>Employee: Explain failure
+        else 2b — acceptingTickets is false
+            API->>DB: ROLLBACK
+            DB-->>API: Rolled back
+            API-->>Web: 409 with reason
+            Web-->>Employee: Explain refusal
+        else allowed
+            API->>DB: INSERT Ticket Submitted; INSERT outbox; COMMIT
+            alt 4b — storage failure
+                DB-->>API: Failure; transaction rolled back
+                API-->>Web: 503; no Ticket created
+                Web-->>Employee: Explain retry
+            else saved
+                DB-->>API: Committed Ticket and notification
+                API-->>Web: 201 with Ticket
+                Web-->>Employee: Show number and Submitted
+            end
+        end
+    end
+    Note over API,Mail: Після успішного commit, поза запитом: цільова інтеграція
+    opt pending notification exists
+        API->>Mail: Deliver notification
+        alt 4a — Email Service unavailable
+            Mail-->>API: Delivery failed; keep pending outbox
+        else delivered
+            Mail-->>API: Accepted
+            API->>DB: Mark outbox sent_at
+            DB-->>API: Saved
+        end
     end
 ```
 
-How it follows the use case:
+Web App, API, Database — контейнери лабораторної 4; Email Service — зовнішня система. У лабораторній 5 Web App замінюється термінальним клієнтом, а останній opt не реалізований: outbox є явною симуляцією доставки. Це absence, а не обіцянка фактичного надсилання. Кожен синхронний запит має відповідь у кожній гілці. API не викликає Email Service до commit.
 
-| Use case | In the diagram |
+| Use case | Повідомлення |
 |---|---|
-| steps _TODO_ | _TODO: which messages_ |
-| extension _TODO_ | _TODO: which branch of `alt`_ |
+| Крок 1 | Submit Ticket → POST /tickets |
+| Крок 2 | Перевірка тексту, BEGIN IMMEDIATE і читання Employee/ITService |
+| 2a | Перша гілка alt, 400, повернення до кроку 1 |
+| 2b | ROLLBACK, 409, завершення |
+| 2c | ROLLBACK, 404, завершення |
+| Кроки 3–4 | INSERT Ticket та outbox, COMMIT |
+| 4b | Помилка запису, rollback, 503 |
+| Крок 5 | 201, показ номера та стану |
+| 4a | Пізніший opt: відмова доставки залишає outbox pending |
 
-## State machine: SecondClass
-
-<!-- Replace SecondClass with the name of YOUR entity with a life cycle. -->
+## State Machine — Ticket
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> StateOne : create
-    StateOne --> StateTwo : eventOne [guard] / effect
-    StateOne --> StateFour : eventTwo
-    StateTwo --> StateThree : eventThree
-    StateThree --> [*]
-    StateFour --> [*]
+    [*] --> Submitted : submit / queue notification
+    Submitted --> InProgress : assign [engineer exists] / set engineer
+    InProgress --> Resolved : resolve [assigned engineer and nonempty resolution] / store resolution
+    Resolved --> Closed : confirm [requester]
+    Submitted --> Cancelled : cancel [requester]
+    InProgress --> Cancelled : cancel [requester]
+    Closed --> [*] : lifecycle complete
+    Cancelled --> [*] : lifecycle complete
 ```
 
-The states are the values of the enumeration in the [class diagram](../2-structure/README.md).
+П’ять станів точно відповідають TicketStatus. `requester` означає автора Ticket; `assigned engineer` — призначеного SupportEngineer. `lifecycle complete` — позначення завершення, не API-подія та не зміна поля status. Submit створює новий об’єкт, тому його немає в матриці подій наявного Ticket. Усі стани досяжні; Submitted має assign/cancel, InProgress — resolve/cancel, Resolved — confirm. Повторне відкриття не входить у вимоги.
 
 ## State-event table
 
-Every state meets every event. A cell says what happens: **→ State** (a transition), **reject** (the user gets an
-error, nothing changes), **ignore** (nothing changes, no error) or **n/a** (the event cannot occur in this state).
-No cell stays empty.
+Відсутні переходи означають reject (409), а не ignore. Неправильний виконавець дозволеної події отримує 403. Усі перелічені події можуть надійти навіть із застарілого клієнта, тому n/a не використовується.
 
-| State \ Event | eventOne | eventTwo | eventThree |
-|---|---|---|---|
-| **StateOne** | → StateTwo, if the guard holds; else reject | → StateFour | _TODO_ |
-| **StateTwo** | _TODO_ | _TODO_ | → StateThree |
-| **StateThree** | _TODO_ | _TODO_ | _TODO_ |
-| **StateFour** | _TODO_ | _TODO_ | _TODO_ |
+| State / Event | assign | resolve | confirm | cancel |
+|---|---|---|---|---|
+| Submitted | → InProgress [engineer exists] / set engineer; else reject | reject | reject | → Cancelled [requester]; else reject |
+| InProgress | reject | → Resolved [assigned engineer and nonempty resolution] / store resolution; else reject | reject | → Cancelled [requester]; else reject |
+| Resolved | reject | reject | → Closed [requester]; else reject | reject |
+| Closed | reject | reject | reject | reject |
+| Cancelled | reject | reject | reject | reject |
 
 ## Findings
 
-| # | Cell | What the table showed | Decision |
+| ID | Клітинка / місце | Реально виявлено | Рішення та зміна |
 |---|---|---|---|
-| **F1** | _TODO: State × event_ | _TODO: what you had not thought about_ | _TODO: what you decided, and what you changed in the diagram_ |
+| F1 | Submitted × assign; діаграма цілей початкової AI-чернетки | Чернетка мала InProgress і Resolve Ticket, але не визначала, як потрапити до InProgress або хто стає виконавцем. | Додано assign з guard engineer exists, ефект set engineer, BR-4 та optional зв’язок SupportEngineer–Ticket. Це знахідка AI під час опрацювання, не самостійна знахідка студентки. |
+| F2 | Cancelled × resolve | Запит інженера може надійти після скасування автором. | Reject; change_ticket перечитує стан після BEGIN IMMEDIATE. Додано явну клітинку reject і TC5; це аналіз можливого сценарію, не вигаданий виробничий інцидент. |
 
-## Tests that follow from the model (optional now — you automate at least one in Lab 5)
+### Тестові сценарії
 
-| Test | Events | Expected | Covers |
-|---|---|---|---|
-| TC1 | _TODO_ | _TODO_ | the main path |
-| TC2 | _TODO_ | _TODO_ | a "reject" cell |
+| ID | Дії | Очікування |
+|---|---|---|
+| TC1 | submit до доступного сервісу | Submitted та одне pending outbox |
+| TC2 | submit із порожньою темою | 400, без записів |
+| TC3 | submit до недоступного сервісу | 409, без записів |
+| TC4 | submit → assign → resolve → confirm автором | Closed; resolution збережено |
+| TC5 | submit → assign → cancel автором → resolve | resolve відхилено; Cancelled не змінюється |
+| TC6 | submit → assign → resolve із порожнім resolution | Відмова, залишається InProgress |
+| TC7 | submit → assign → resolve → confirm іншою Employee | 403, залишається Resolved |
+| TC8 | submit, зупинка та запуск API, GET Ticket | Ті самі збережені дані |
+| TC9 | submit з примусовим збоєм INSERT outbox | Вся транзакція відкочується |
+
+[AI log](../ai-log.md)
