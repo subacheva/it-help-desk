@@ -101,7 +101,7 @@ stateDiagram-v2
 
 | ID | Клітинка / місце | Реально виявлено | Рішення та зміна |
 |---|---|---|---|
-| F1 | Submitted × assign; діаграма цілей початкової AI-чернетки | Чернетка мала InProgress і Resolve Ticket, але не визначала, як потрапити до InProgress або хто стає виконавцем. | Додано assign з guard engineer exists, ефект set engineer, BR-4 та optional зв’язок SupportEngineer–Ticket. Це знахідка AI під час опрацювання, не самостійна знахідка студентки. |
+| F1 | Submitted × assign; діаграма цілей початкової чернетки | Чернетка мала InProgress і Resolve Ticket, але не визначала, як потрапити до InProgress або хто стає виконавцем. | Додано assign з guard engineer exists, ефект set engineer, BR-4 та optional зв’язок SupportEngineer–Ticket. |
 | F2 | Cancelled × resolve | Запит інженера може надійти після скасування автором. | Reject; change_ticket перечитує стан після BEGIN IMMEDIATE. Додано явну клітинку reject і TC5; це аналіз можливого сценарію, не вигаданий виробничий інцидент. |
 
 ### Тестові сценарії
