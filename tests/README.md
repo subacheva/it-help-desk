@@ -1,3 +1,3 @@
 # tests
 
-Your automated tests go here in Lab 5. Until then this file keeps the folder in the repository.
+`test_helpdesk.py` перевіряє HTTP, бізнес-правила, схему SQLite, відкат транзакцій, збереження після перезапуску та повну матрицю переходів. Запуск із кореня: `py -3 -m unittest discover -s tests -v`. Очікування записані незалежно від таблиці переходів реалізації.

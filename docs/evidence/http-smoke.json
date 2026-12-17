@@ -1,0 +1,60 @@
+{
+  "checkedAtUtc": "2026-12-17T23:13:41.973199+00:00",
+  "python": "3.14.7",
+  "request": {
+    "employeeId": 1,
+    "serviceId": 1,
+    "subject": "VPN unavailable",
+    "description": "VPN connection fails from the office laptop."
+  },
+  "success": {
+    "status": 201,
+    "body": {
+      "id": 1,
+      "employeeId": 1,
+      "serviceId": 1,
+      "engineerId": null,
+      "subject": "VPN unavailable",
+      "description": "VPN connection fails from the office laptop.",
+      "submittedAt": "2026-12-17T23:13:40.852860+00:00",
+      "status": "Submitted",
+      "resolution": null
+    }
+  },
+  "refusedRequest": {
+    "employeeId": 1,
+    "serviceId": 2,
+    "subject": "VPN unavailable",
+    "description": "VPN connection fails from the office laptop."
+  },
+  "refused": {
+    "status": 409,
+    "body": {
+      "error": "ITService is not accepting tickets"
+    }
+  },
+  "invalid": {
+    "status": 400,
+    "body": {
+      "error": "Subject must contain 1-120 characters after trimming"
+    }
+  },
+  "afterProcessRestart": {
+    "status": 200,
+    "body": {
+      "id": 1,
+      "employeeId": 1,
+      "serviceId": 1,
+      "engineerId": null,
+      "subject": "VPN unavailable",
+      "description": "VPN connection fails from the office laptop.",
+      "submittedAt": "2026-12-17T23:13:40.852860+00:00",
+      "status": "Submitted",
+      "resolution": null
+    }
+  },
+  "countsAfterRefusals": {
+    "tickets": 1,
+    "outbox": 1
+  }
+}
