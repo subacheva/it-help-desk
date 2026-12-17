@@ -1,4 +1,3 @@
-"""Physical schema of Lab 2 and fictional, repeatable demo data."""
 import sqlite3
 from contextlib import closing
 

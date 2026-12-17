@@ -35,5 +35,5 @@
   "statesMatch": true,
   "forbiddenTrackedArtifacts": [],
   "secretPatternFiles": [],
-  "trackedFileCount": 32
+  "trackedFileCount": 28
 }

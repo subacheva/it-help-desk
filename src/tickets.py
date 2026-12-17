@@ -98,7 +98,6 @@ def submit_ticket(db, employee_id, service_id, subject, description):
         ticket_id = cursor.lastrowid
         db.execute('INSERT INTO outbox (recipient, subject, created_at) VALUES (?, ?, ?)',
                    ('support@example.test', f'Ticket #{ticket_id}: {subject}', now))
-        # Read before commit to make the returned result part of this transaction.
         result = get_ticket(db, ticket_id)
     return result
 

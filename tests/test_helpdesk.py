@@ -1,4 +1,3 @@
-"""Independent expectations from the use case and state-event table."""
 import json
 import sqlite3
 import sys

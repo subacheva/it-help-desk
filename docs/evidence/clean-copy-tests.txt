@@ -26,6 +26,6 @@ test_schema_constraints_and_foreign_keys (test_helpdesk.SubmissionTests.test_sch
 test_text_boundaries_and_trimming (test_helpdesk.SubmissionTests.test_text_boundaries_and_trimming) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 5.086s
+Ran 26 tests in 5.612s
 
 OK
