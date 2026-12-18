@@ -10,7 +10,7 @@ workspace "IT Help Desk" "Internal IT support tickets for one small company" {
         mail = softwareSystem "Email Service" "Delivers new ticket notifications to support" "External"
         employee -> web "Submits, tracks, cancels tickets and confirms resolutions with" "HTTPS"
         engineer -> web "Tracks and resolves tickets with" "HTTPS"
-        web -> api "Submits ticket requests and reads results" "JSON/HTTP"
+        web -> api "Submits tickets, requests lifecycle changes and reads results" "JSON/HTTP"
         api -> database "Reads reference data; stores tickets and notifications atomically" "SQL via sqlite3"
         api -> mail "Delivers queued notifications through" "SMTP"
     }

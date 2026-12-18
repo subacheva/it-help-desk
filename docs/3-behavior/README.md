@@ -89,6 +89,15 @@ stateDiagram-v2
 
 Відсутні переходи означають reject (409), а не ignore. Неправильний виконавець дозволеної події отримує 403. Усі перелічені події можуть надійти навіть із застарілого клієнта, тому n/a не використовується.
 
+Спочатку перевіряється, чи дозволена пара стан–подія, потім — її guard. Тому повторний assign для InProgress повертає 409 навіть тоді, коли переданий інженер не існує. Жодна відмова не змінює стан, виконавця або опис вирішення.
+
+| Причина відмови | Код | Приклад |
+|---|---|---|
+| Подія заборонена в поточному стані | 409 | resolve для Cancelled |
+| Виконавець не має права на дозволену подію | 403 | confirm для Resolved від іншого Employee |
+| Порожній опис вирішення | 400 | resolve для InProgress від призначеного інженера без resolution |
+| Інженера не існує | 404 | assign для Submitted з невідомим SupportEngineer |
+
 | State / Event | assign | resolve | confirm | cancel |
 |---|---|---|---|---|
 | Submitted | → InProgress [engineer exists] / set engineer; else reject | reject | reject | → Cancelled [requester]; else reject |
@@ -117,5 +126,26 @@ stateDiagram-v2
 | TC7 | submit → assign → resolve → confirm іншою Employee | 403, залишається Resolved |
 | TC8 | submit, зупинка та запуск API, GET Ticket | Ті самі збережені дані |
 | TC9 | submit з примусовим збоєм INSERT outbox | Вся транзакція відкочується |
+| TC10 | submit → assign інженером 1 → повторний assign інженером 2 | 409; InProgress і перший призначений інженер зберігаються |
+| TC11 | submit → assign невідомим інженером | 404; залишається Submitted без призначення |
+| TC12 | submit → assign інженером 1 → resolve інженером 2 | 403; InProgress і resolution не змінюються |
+
+### Порядок конкурентних подій
+
+BEGIN IMMEDIATE серіалізує операції запису. Перевірка стану відбувається після отримання блокування, тому застарілий стан клієнта не визначає результат.
+
+| Початковий стан | Першою завершилась | Наступна подія | Результат |
+|---|---|---|---|
+| InProgress | cancel → Cancelled | resolve | 409; залишається Cancelled |
+| InProgress | resolve → Resolved | cancel | 409; залишається Resolved, автор може виконати confirm |
+| Submitted | assign → InProgress | повторний assign | 409; призначення не перезаписується |
+
+Це очікування моделі для різного порядку подій, а не твердження про проведений навантажувальний тест. TC10–TC12 деталізують уже наявні правила й не додають нових переходів.
+
+| Уточнений сценарій | Наявна автоматизована перевірка в tests/test_helpdesk.py |
+|---|---|
+| TC10 | test_two_connections_cannot_assign_same_ticket_twice |
+| TC11 | test_unknown_engineer_assignment_keeps_submitted |
+| TC12 | test_only_assigned_engineer_can_resolve |
 
 [AI log](../ai-log.md)
