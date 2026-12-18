@@ -1,5 +1,5 @@
 {
-  "checkedAtUtc": "2026-12-17T23:49:03.797Z",
+  "checkedAtUtc": "2026-12-18T22:07:03.132Z",
   "anonymous": true,
   "results": [
     {
@@ -76,7 +76,7 @@
         {
           "alt": "Containers",
           "complete": true,
-          "naturalWidth": 1664
+          "naturalWidth": 1662
         }
       ],
       "mermaid": []
